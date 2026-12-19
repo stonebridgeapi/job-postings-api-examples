@@ -95,8 +95,34 @@ Each platform's own feed returns one company per request, in its own format. Cov
 | Pinpoint | `https://indrive.pinpointhq.com/postings.json` |
 | Gem | `https://api.gem.com/job_board/v0/groq/job_posts/` |
 
+## n8n workflows
+
+Import one, add your key and your Google Sheet, switch it on. Both run on Monday, Wednesday and Friday, and neither adds the same row twice.
+
+| Workflow | What lands in the sheet |
+|---|---|
+| [New jobs to Google Sheets](n8n/new-jobs-to-google-sheets.json) | New jobs for a title and place: company, location, pay, tools, date, link |
+| [Companies hiring to Google Sheets](n8n/companies-hiring-to-google-sheets.json) | Companies hiring for a team that name a tool in their ads: website, new jobs, example job |
+
+![n8n workflow: schedule, search career sites, one row each, pick the columns, save to Google Sheets](n8n/new-jobs-to-google-sheets.png)
+
+In n8n: **Workflows > Create > Import from URL**, and paste
+
+```
+https://raw.githubusercontent.com/stonebridgeapi/job-postings-api-examples/main/n8n/new-jobs-to-google-sheets.json
+```
+
+or
+
+```
+https://raw.githubusercontent.com/stonebridgeapi/job-postings-api-examples/main/n8n/companies-hiring-to-google-sheets.json
+```
+
+Each one fits in the free plan (1,000 credits a month) as it is.
+
 ## Links
 
+- Try a search in the browser, no key: https://stonebridgeapi.com/jobs/search/
 - All filters and fields: https://stonebridgeapi.com/jobs/
 - Hiring signals for sales teams: https://stonebridgeapi.com/jobs/hiring-signals/
 - Questions: open an issue, or hello@stonebridgeapi.com

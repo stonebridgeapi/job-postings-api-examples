@@ -1,0 +1,302 @@
+{
+  "name": "Companies hiring for a team that uses a tool, to Google Sheets",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Companies hiring for a team that uses a tool, to Google Sheets\nThree times a week, finds companies hiring for a team and naming a tool in their job ads, and keeps one row per company up to date. Use it as a lead list: they have budget and a reason to talk now.\n\n### Set it up\n1. Get a free key: [RapidAPI, Basic plan](https://rapidapi.com/stonebridgeapi-stonebridgeapi-default/api/career-site-jobs-api6/pricing). 1,000 credits a month, enough for this workflow as it is.\n2. Open **Search career sites**. Under Credential, create a **Header Auth** credential: name `x-rapidapi-key`, value your key.\n3. Make an empty Google Sheet with a tab called `Companies`. The first run writes the column names.\n4. Open **Save to Google Sheets**, connect Google and pick your sheet.\n5. Press Execute workflow once, then switch it on.",
+        "height": 460,
+        "width": 380,
+        "color": 5
+      },
+      "id": "21d8fd55-12d9-51e0-9fcc-de83b8934fc6",
+      "name": "Read me",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -420,
+        -60
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### Change the search\n`team`, `tool`, `location`, `title`, `minJobs`.\n\n`limit` is the most companies per run. One company is five credits.\n\nAll filters: [stonebridgeapi.com/jobs](https://stonebridgeapi.com/jobs/)",
+        "height": 230,
+        "width": 240,
+        "color": 7
+      },
+      "id": "93f24cd6-640d-5cfa-bfa1-4d01bc7c298f",
+      "name": "Search note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        200,
+        -60
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### No repeats\nA row with the same `Company` is updated, not added again.",
+        "height": 230,
+        "width": 240,
+        "color": 7
+      },
+      "id": "3330e7ae-4aab-5083-b307-c10f241627bd",
+      "name": "Sheet note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        860,
+        -60
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 9 * * 1,3,5"
+            }
+          ]
+        }
+      },
+      "id": "3f4cb2ee-dd62-5af5-aba6-fcb0a043e717",
+      "name": "Mon, Wed and Fri, 09:00 UTC",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "url": "https://career-site-jobs-api6.p.rapidapi.com/v1/companies",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "team",
+              "value": "Sales"
+            },
+            {
+              "name": "tool",
+              "value": "Salesforce"
+            },
+            {
+              "name": "location",
+              "value": "United States"
+            },
+            {
+              "name": "days",
+              "value": "7"
+            },
+            {
+              "name": "limit",
+              "value": "10"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-rapidapi-host",
+              "value": "career-site-jobs-api6.p.rapidapi.com"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 90000
+        }
+      },
+      "id": "7b99b9fd-55db-547c-bbd4-1b070d220490",
+      "name": "Search career sites",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        260,
+        240
+      ],
+      "retryOnFail": true,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "items",
+        "options": {}
+      },
+      "id": "139196bb-b548-516e-a6e8-4b9decc4e8a8",
+      "name": "One row each",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        480,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "be15b34c-d587-5854-815a-132d59774577",
+              "name": "Company",
+              "value": "={{ $json.company }}",
+              "type": "string"
+            },
+            {
+              "id": "25be6973-514b-5f14-b28c-435b75463523",
+              "name": "Website",
+              "value": "={{ $json.website || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "a889bdab-e324-5266-b4e5-7568475fd4a8",
+              "name": "Matching jobs",
+              "value": "={{ $json.matchingJobs }}",
+              "type": "number"
+            },
+            {
+              "id": "e4db0c3c-206b-5e6f-9b13-b3b84c2b9784",
+              "name": "New jobs in 7 days",
+              "value": "={{ $json.newJobs7d }}",
+              "type": "number"
+            },
+            {
+              "id": "07d4fa96-3937-58d2-8810-47f57dd3042f",
+              "name": "New jobs in 30 days",
+              "value": "={{ $json.newJobs30d }}",
+              "type": "number"
+            },
+            {
+              "id": "d87f96aa-7476-5887-9c1f-998973287590",
+              "name": "Open jobs",
+              "value": "={{ $json.openJobs }}",
+              "type": "number"
+            },
+            {
+              "id": "5d15dca9-f0b6-5e48-afb8-c8c37e387b0a",
+              "name": "Tools in their ads",
+              "value": "={{ ($json.toolsMentioned || []).slice(0, 8).map(t => t.tool).join(', ') }}",
+              "type": "string"
+            },
+            {
+              "id": "3e53767e-4ac6-5977-9c67-c0231c354743",
+              "name": "Example job",
+              "value": "={{ $json.matchedJobs?.[0]?.title || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "1a5a9ef3-3426-585a-9b91-3d582093100a",
+              "name": "Example link",
+              "value": "={{ $json.matchedJobs?.[0]?.url || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "ac5466f5-c44b-55d9-9e36-9564ecabbb87",
+              "name": "Last seen",
+              "value": "={{ $now.toFormat('yyyy-MM-dd') }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "2fc9d382-a4ab-5e0c-a948-74e20f46281d",
+      "name": "Pick the columns",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        700,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Companies"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [
+            "Company"
+          ],
+          "schema": []
+        },
+        "options": {}
+      },
+      "id": "edb65628-c911-54ca-9da2-ef0b2261209a",
+      "name": "Save to Google Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        920,
+        240
+      ]
+    }
+  ],
+  "connections": {
+    "Mon, Wed and Fri, 09:00 UTC": {
+      "main": [
+        [
+          {
+            "node": "Search career sites",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search career sites": {
+      "main": [
+        [
+          {
+            "node": "One row each",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "One row each": {
+      "main": [
+        [
+          {
+            "node": "Pick the columns",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pick the columns": {
+      "main": [
+        [
+          {
+            "node": "Save to Google Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "UTC"
+  },
+  "pinData": {},
+  "active": false
+}
